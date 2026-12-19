@@ -29,36 +29,9 @@
     snow.appendChild(fragment);
   }
 
-  /* Bulb centres in the 1672 x 941 painting; the layer shares the background's crop. */
-  function createLights() {
-    var layer = document.getElementById("string-lights");
-    var bulbs = [
-      [50, 60], [91, 78], [135, 89], [168, 36], [251, 82], [318, 56], [366, 25], [27, 128],
-      [1281, 24], [1413, 74], [1522, 72], [1552, 64], [1610, 136], [1654, 160],
-      [137, 565], [108, 592], [23, 638], [93, 687], [142, 708], [182, 697]
-    ];
-    var fragment, light, duration, delay, i;
-    if (!layer) { return; }
-    fragment = document.createDocumentFragment();
-    for (i = 0; i < bulbs.length; i += 1) {
-      light = document.createElement("span");
-      light.className = "string-light";
-      /* Fixed, uneven timings keep neighbouring bulbs from pulsing together. */
-      duration = (3.8 + (i * 7 % 11) * 0.27).toFixed(2) + "s";
-      delay = (-(i * 5 % 13) * 0.43).toFixed(2) + "s";
-      light.style.left = (bulbs[i][0] * 100 / 1672).toFixed(3) + "%";
-      light.style.top = (bulbs[i][1] * 100 / 941).toFixed(3) + "%";
-      light.style.webkitAnimationDuration = duration;
-      light.style.animationDuration = duration;
-      light.style.webkitAnimationDelay = delay;
-      light.style.animationDelay = delay;
-      fragment.appendChild(light);
-    }
-    layer.appendChild(fragment);
-  }
-
   function setupControls() {
     var panel = document.getElementById("music-panel");
+    var music = document.getElementById("background-music");
     var play = document.getElementById("music-toggle");
     var previous = document.getElementById("music-previous");
     var next = document.getElementById("music-next");
@@ -70,7 +43,6 @@
     var navigationKey = 0;
     var trackHandler = null;
     var buttons = [previous, play, next, fullscreen];
-    var credits = panel.getElementsByTagName("a");
     var i;
 
     function isPlaybackTarget(target) {
@@ -81,22 +53,31 @@
       return isPlaybackTarget(target) || target === fullscreen;
     }
 
+    function canHide() {
+      return (!music.paused && music.readyState >= 3 && play.getAttribute("aria-pressed") === "true") ||
+        fullscreen.getAttribute("aria-pressed") === "true";
+    }
+
     function updateControls() {
       panel.className = "music-panel" +
         (keyboardMode ? " keyboard-controls" : "") +
         (controlsHidden ? " music-idle" : "");
     }
 
-    /* After 8 s without input, playing or not, only the painting and greeting remain. */
     function showControls() {
       if (idleTimer !== null) { window.clearTimeout(idleTimer); }
+      idleTimer = null;
       controlsHidden = false;
       updateControls();
-      idleTimer = window.setTimeout(function () {
-        idleTimer = null;
-        controlsHidden = true;
-        updateControls();
-      }, 8000);
+      if (canHide()) {
+        idleTimer = window.setTimeout(function () {
+          idleTimer = null;
+          if (canHide()) {
+            controlsHidden = true;
+            updateControls();
+          }
+        }, 8000);
+      }
     }
 
     function pointerActivity() {
@@ -166,10 +147,6 @@
     for (i = 0; i < buttons.length; i += 1) {
       buttons[i].addEventListener("focus", showControls, false);
     }
-    /* Credit links can be reached with Tab while hidden; bring the panel back. */
-    for (i = 0; i < credits.length; i += 1) {
-      credits[i].addEventListener("focus", showControls, false);
-    }
     return {
       refresh: showControls,
       focus: focusPlayback,
@@ -182,8 +159,7 @@
     var button = document.getElementById("music-toggle");
     var previous = document.getElementById("music-previous");
     var next = document.getElementById("music-next");
-    var trackNumber = document.getElementById("music-track-number");
-    var trackMood = document.getElementById("music-track-mood");
+    var trackLabel = document.getElementById("music-track");
     var credit = document.getElementById("music-credit-track");
     var status = document.getElementById("music-status");
     var tracks = [
@@ -218,7 +194,7 @@
 
     function setState(playing, message) {
       button.setAttribute("aria-pressed", playing ? "true" : "false");
-      button.textContent = playing ? "一時停止" : "再生";
+      button.textContent = playing ? "Pause music" : "Play music";
       status.textContent = message;
       controls.refresh();
     }
@@ -232,8 +208,7 @@
 
     function updateTrack() {
       var track = tracks[trackIndex];
-      trackNumber.textContent = (trackIndex + 1) + " / " + tracks.length;
-      trackMood.textContent = track.mood;
+      trackLabel.textContent = (trackIndex + 1) + " / " + tracks.length + "　" + track.mood;
       credit.textContent = track.title + " — Kevin MacLeod";
       credit.href = track.url;
     }
@@ -356,6 +331,5 @@
   var controls = setupControls();
   setupMusic(controls);
   controls.focus();
-  createLights();
   createSnow();
 }());
