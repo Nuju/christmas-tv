@@ -3,7 +3,8 @@
   "private": true,
   "description": "Miki & Saki のクリスマス画面（静的ページ）",
   "scripts": {
-    "test": "node tests/browser-smoke.cjs"
+    "test": "node tests/browser-smoke.cjs",
+    "bump-cache": "node scripts/bump-cache.cjs"
   },
   "devDependencies": {
     "playwright": "^1.56.0"

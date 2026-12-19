@@ -10,15 +10,19 @@ Miki & Saki のクリスマス画面です。静的な HTML・CSS・JavaScript �
 ## 画面の演出
 
 ページを開くと、名前とメッセージがゆっくり浮かび上がります。上の小さなハートは、
-数秒おきに静かに脈打ちます。背景は表示を速くするため JPEG（約0.4MB）を使い、
-元の PNG も `assets/` に残しています。
+数秒おきに静かに脈打ちます。背景は表示を速くするため JPEG（約0.4MB）を使います。
+元の PNG はリポジトリに含めていません（[CREDITS.md](CREDITS.md) を参照）。
+
+スマートフォンなどの縦長の画面（縦横比 3:4 より縦長）では、背景の絵を横幅いっぱいに
+縮めて全体を表示し、木・うさぎ・ランタンが見えるようにしています。
+テレビやパソコンの横長の画面では、これまでどおり画面全体を絵で覆います。
 
 ## ランタンの灯りと、光だけの揺らぎ
 
 背景の右下にあるランタンに、小さな炎と周囲の柔らかな光の揺らぎを重ねています。
 炎と光だけを CSS でゆっくり動かし、動画や追加の画像は読み込みません。
 灯りの位置は背景の拡大・切り抜きに合わせるため、全画面表示への切り替えでも芯からずれません。
-縦長の画面では、背景のランタンと一緒に画面外へ切り取られる場合があります。
+縦横比が 3:4 と 4:3 のあいだの画面では、背景のランタンと一緒に画面外へ切り取られる場合があります。
 
 ランタンに加えて、画面の下端から淡い暖色の光が広がります。左右の光は約7.7秒と
 9.1秒の異なる周期でゆっくり揺れます。画面全体を点滅させず、文字と操作部の背後で
@@ -33,6 +37,7 @@ Miki & Saki のクリスマス画面です。静的な HTML・CSS・JavaScript �
 | Wish Background | ベル、ピアノ、合奏 | 19分34秒 |
 | Deck the Halls A | ピアノ独奏 | 4分7秒 |
 | It Came Upon a Midnight Clear | ピアノ、ヴァイオリン、イングリッシュホルン | 4分26秒 |
+| Angels We Have Heard | 讃美歌「荒野の果てに」 | 2分26秒 |
 
 選んだ曲を繰り返します。ページを開くだけでは音源を読み込まず、自動再生もしません。
 作者、出典、加工内容、利用条件は [CREDITS.md](CREDITS.md) に記載しています。
@@ -55,7 +60,8 @@ Miki & Saki のクリスマス画面です。静的な HTML・CSS・JavaScript �
 
 4曲とも MP3 のみで再生します。MP3 は元ファイルから音量を下げ、画像や古い付加情報を除いて
 作り直した音源です。約20分の Wish Background は配信容量を抑えるため80 kbps、
-追加3曲は160 kbpsです。圧縮による音質の変化はありますが、元の音源もリポジトリに残しています。
+追加3曲は160 kbpsです。圧縮による音質の変化があります。元の音源はリポジトリの容量を
+抑えるため含めていません。入手先は [CREDITS.md](CREDITS.md) に記載しています。
 
 最初の再生でも曲変更でも、同じ停止・音源指定・`load()` の処理を通してから `play()` します。
 読み込みと再生は同じボタン操作の中で行います。一時停止後の再開では読み込み直しをせず、
@@ -64,8 +70,8 @@ Miki & Saki のクリスマス画面です。静的な HTML・CSS・JavaScript �
 通信エラー、再生許可の拒否、復号エラーでは、案内を表示して停止します。
 もう一度、再生を押すと再試行できます。別形式への自動切替は行いません。
 
-AAC をやめた経緯と、初回再生時のノイズについての確認状況は
-[CHANGELOG.md](CHANGELOG.md) を参照してください。
+AAC をやめた経緯と、初回再生時のノイズの対策は [CHANGELOG.md](CHANGELOG.md) を
+参照してください。2026年11月14日に、テレビでノイズが出ていないことを確認いただいています。
 
 ## 全画面表示の対応範囲
 
@@ -89,24 +95,61 @@ AAC をやめた経緯と、初回再生時のノイズについての確認状�
 表示するためのビルドや外部ライブラリーは不要です。JavaScript は旧テレビ向けの ES5 で記述し、
 雪は40個に抑えています。動きを減らす設定をしている端末では雪を表示しません。
 
-Python 3 と FFmpeg がある環境で音声を再生成できます。元の音源は変更しません。
+### 公開に必要なファイル
+
+ページの表示に使うのは次のファイルだけです。`scripts/`・`tests/`・`package*.json` は
+開発用で、ページからは読み込みません。
+
+- `index.html`、`style.css`、`app.js`、`fullscreen.js`
+- `assets/christmas-background.jpg`、`assets/favicon.png`、`assets/fonts/`
+- `assets/tv/*.mp3`（再生用の4曲）
+
+### キャッシュ対策の値を更新する
+
+テレビのブラウザーが古い CSS・JavaScript を使い続けないよう、`index.html` では
+`style.css`・`app.js`・`fullscreen.js` に `?v=` の値を付けています。
+これらのファイルを変えたら、次のコマンドで3つの値をまとめて更新してください。
 
 ```sh
-python3 scripts/prepare-tv-audio.py
+npm run bump-cache                    # 今日の日付（例：20261219）にする
+npm run bump-cache -- 20261219-item   # 値を指定する（英数字と . _ - だけ）
 ```
+
+### 音声を作り直す
+
+元の音源はリポジトリに含めていません。作り直すときは、[CREDITS.md](CREDITS.md) の
+入手先から元の MP3 を取得し、リポジトリ直下の `originals/`（Git の管理対象外）に
+`wish-background.mp3`・`deck-the-halls-a.mp3`・`it-came-upon-a-midnight-clear.mp3`・
+`angels-we-have-heard.mp3` の名前で置きます。そのうえで、Python 3 と FFmpeg がある環境で
+次のコマンドを実行します。元の音源は変更せず、`assets/tv/` の4曲だけを置き換えます。
+
+```sh
+python3 scripts/prepare-tv-audio.py              # originals/ から読む
+python3 scripts/prepare-tv-audio.py 別のフォルダー  # 元の音源の場所を指定する
+```
+
+FFmpeg の版が違うと、音は同じでもファイルの中身が数バイト変わることがあります。
+
+### ブラウザーでの検証
 
 ブラウザーの確認には Node.js、Playwright と Chromium を使用します。次のコマンドで
 ローカル HTTP サーバーを起動して検証します。サーバーは検証の終了時に閉じます。
+Playwright の版は `package-lock.json` で固定しています。
 
 ```sh
-npm install
+npm ci
 npx playwright install chromium
 npm test
 ```
 
 `main` への push とプルリクエストでは、GitHub Actions が同じ検証を自動で実行します。
 
-別途用意した Chromium の実行ファイルは `BROWSER_EXECUTABLE`、画面の保存先は
+Playwright が求める版の Chromium を入れられない場合は、手元にある Chromium の
+実行ファイルを `BROWSER_EXECUTABLE` で指定できます。画面写真の保存先は
 `CHRISTMAS_SCREENSHOT_DIR` で指定できます。
+
+```sh
+BROWSER_EXECUTABLE=/path/to/chrome npm test
+```
 検証には新規表示直後の最初の再生、一時停止からの再開、MP3 4曲の実再生、繰り返し、選曲、旧 AAC 設定の無視、失敗時の復帰、全画面、
 リモコン操作、操作部の自動非表示を含みます。テレビ実機の確認を代替するものではありません。

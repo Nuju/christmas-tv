@@ -2,15 +2,17 @@
 """Regenerate the conservative MP3 playback version of each Christmas track.
 
 Run from any directory with Python 3 and FFmpeg already installed:
-    python3 scripts/prepare-tv-audio.py
+    python3 scripts/prepare-tv-audio.py [ORIGINALS_DIR]
 
-The original assets/*.mp3 files are read without modification. Outputs replace
-only the MP3 files in assets/tv/. These files contain the player gain, so the
-media element must use volume=1 when playing these versions. Re-encoding is a
-compatibility option; successful playback still depends on the TV browser.
+The original MP3 files are not kept in the repository. Download them from the
+sources listed in CREDITS.md into ORIGINALS_DIR (default: originals/ at the
+repository root, which Git ignores), named <track>.mp3 as in TRACKS below.
+They are read without modification. Outputs replace only the MP3 files in
+assets/tv/. These files contain the player gain, so the media element must use
+volume=1 when playing these versions. Re-encoding is a compatibility option;
+successful playback still depends on the TV browser.
 Wish Background uses 80 kbps so its full 19-minute recording
-fits the publishing transport. This trades some fidelity for smaller files;
-the original full-quality MP3 remains available in assets/.
+fits the publishing transport. This trades some fidelity for smaller files.
 """
 
 from pathlib import Path
@@ -21,6 +23,7 @@ import sys
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 OUTPUT_DIR = REPO_ROOT / "assets" / "tv"
+DEFAULT_ORIGINALS = REPO_ROOT / "originals"
 TRACKS = (
     # Name, baked-in gain, constant MP3 bitrate.
     ("wish-background", "0.35", "80k"),
@@ -36,15 +39,20 @@ def main():
     if not ffmpeg:
         raise SystemExit("FFmpeg is required. Install it before running this script.")
 
+    if len(sys.argv) > 2:
+        raise SystemExit("Usage: python3 scripts/prepare-tv-audio.py [ORIGINALS_DIR]")
+    originals = Path(sys.argv[1]).resolve() if len(sys.argv) == 2 else DEFAULT_ORIGINALS
+
     # Check all inputs before replacing any generated file.
     for name, _gain, _mp3_rate in TRACKS:
-        source = REPO_ROOT / "assets" / (name + ".mp3")
+        source = originals / (name + ".mp3")
         if not source.is_file():
-            raise SystemExit("Missing original audio: " + str(source))
+            raise SystemExit("Missing original audio: " + str(source) +
+                             " (download it from the source in CREDITS.md)")
 
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     for name, gain, mp3_rate in TRACKS:
-        source = REPO_ROOT / "assets" / (name + ".mp3")
+        source = originals / (name + ".mp3")
         common = [
             ffmpeg,
             "-nostdin", "-y", "-hide_banner", "-loglevel", "warning",
