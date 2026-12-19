@@ -204,94 +204,48 @@ h1 {
   opacity: 0; pointer-events: none;
   -webkit-transition-duration: 2s; transition-duration: 2s;
 }
-/* No browser-drawn focus or tap colour (the TV browser paints a blue frame otherwise).
-   Each selector list stays in its own rule: an old browser that does not know one
-   selector drops only that rule. The gold ring further down is the only focus mark. */
-button, a, input, select, textarea, [tabindex] {
-  outline: 0 none transparent;
-  -webkit-tap-highlight-color: rgba(0,0,0,0);
-  -webkit-tap-highlight-color: transparent;
+/* Previous, play and next share one cream, gold-edged bar. */
+.music-buttons {
+  display: inline-block;
+  padding: 6px; padding: 0.32vw;
+  border: 2px solid #c9a45c; border-radius: 999px;
+  background: #fbf5e6; background: rgba(251,245,230,0.94);
+  box-shadow: 0 3px 10px rgba(110,76,42,0.16);
+  white-space: nowrap; vertical-align: middle;
 }
-button:focus, a:focus, input:focus, select:focus, textarea:focus, [tabindex]:focus,
-button:active, a:active { outline: 0 none transparent; }
-button {
-  -webkit-appearance: none; -moz-appearance: none; appearance: none;
-  -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; user-select: none;
-}
-button::-moz-focus-inner { border: 0; padding: 0; }
-button:-moz-focusring, a:-moz-focusring { outline: 0 none transparent; }
-:focus-visible { outline: 0 none transparent; }
 #music-toggle, .music-skip, .setting-button {
   margin: 0; border: 0;
   font: inherit; cursor: pointer;
   vertical-align: middle;
 }
-.music-buttons { display: inline-block; white-space: nowrap; vertical-align: middle; }
 #music-toggle {
   min-width: 7.2em;
   padding: 0.55em 1.5em;
   border-radius: 999px;
+  background: #a44b42; color: #fff8e8;
   font-size: 22px; font-size: 1.5vw; font-weight: bold;
   line-height: 1.4; letter-spacing: 0.12em;
 }
+#music-toggle[aria-pressed="true"] { background: #3d6a4b; }
 .music-skip {
   width: 1.9em; height: 1.9em;
   padding: 0 0 0.12em;
   border-radius: 50%;
+  background: transparent; color: #8d433b;
   font-family: Georgia, "Times New Roman", serif;
   font-size: 28px; font-size: 1.95vw; line-height: 1;
 }
 .music-skip:first-child { margin-right: 0.18em; }
 .music-skip:last-child { margin-left: 0.18em; }
+#music-toggle:focus, .music-skip:focus, .setting-button:focus { outline: none; }
 /* Remote focus: a soft gold ring, drawn with box-shadow so the layout never moves. */
 .keyboard-controls #music-toggle:focus,
 .keyboard-controls .music-skip:focus,
 .keyboard-controls .setting-button:focus {
   box-shadow: 0 0 0 3px #fffaf0, 0 0 0 6px #d6ad52, 0 0 16px 7px rgba(232,186,82,0.55);
 }
+.keyboard-controls .music-skip:focus { background: #f4e5c3; }
 .music-credit a:focus { outline: 2px solid #c19a4c; outline-offset: 3px; }
-
-/* Button colours. The class on .music-controls in index.html picks one:
-   buttons-cream (A, the default) or buttons-glass (B). No red, and the text keeps
-   the greeting's deep green. */
-
-/* A: cream and gold. Each button is its own cream piece with a thin gold edge. */
-.buttons-cream .music-buttons { padding: 0; }
-.buttons-cream #music-toggle, .buttons-cream .music-skip, .buttons-cream .setting-button {
-  border: 1px solid #c9a45c;
-  background: #fbf5e6; color: #2f5641;
-  box-shadow: 0 2px 8px rgba(110,76,42,0.14);
-}
-.buttons-cream .music-skip:first-child { margin-right: 0.3em; }
-.buttons-cream .music-skip:last-child { margin-left: 0.3em; }
-.buttons-cream #music-toggle[aria-pressed="true"] { border-color: #b08a43; }
-.keyboard-controls .buttons-cream #music-toggle:focus,
-.keyboard-controls .buttons-cream .music-skip:focus,
-.keyboard-controls .buttons-cream .setting-button:focus {
-  background: #f6e8c4; border-color: #d6ad52;
-}
-
-/* B: frosted glass. A half-clear white bar lets the painting show through;
-   the buttons have no fill until selected. backdrop-filter is not used. */
-.buttons-glass .music-buttons {
-  padding: 6px; padding: 0.32vw;
-  border: 1px solid #ffffff; border: 1px solid rgba(255,255,255,0.75);
-  border-radius: 999px;
-  background: #fbf7ee; background: rgba(255,252,244,0.58);
-  box-shadow: 0 3px 12px rgba(110,76,42,0.12);
-}
-.buttons-glass #music-toggle, .buttons-glass .music-skip {
-  background: transparent; color: #2f5641;
-}
-.buttons-glass .setting-button {
-  border: 1px solid #ffffff; border: 1px solid rgba(255,255,255,0.75);
-  background: #fbf7ee; background: rgba(255,252,244,0.58); color: #2f5641;
-}
-.keyboard-controls .buttons-glass #music-toggle:focus,
-.keyboard-controls .buttons-glass .music-skip:focus,
-.keyboard-controls .buttons-glass .setting-button:focus {
-  background: #f3e0ad;
-}
 #music-toggle:disabled, .music-skip:disabled, .setting-button:disabled { opacity: 0.6; cursor: default; }
 #music-track {
   margin: 0.5em 0 0;
