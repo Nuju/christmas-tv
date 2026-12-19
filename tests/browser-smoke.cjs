@@ -70,17 +70,6 @@ async function playing(page) {
   assert.equal((await state(page)).pressed, 'true');
 }
 
-/* style.css fades out over 2 s after the idle time and back in over 0.45 s. */
-const fadeOut = 2300;
-const fadeIn = 700;
-const opacity = (page, selector) => page.locator(selector).evaluate(el => getComputedStyle(el).opacity);
-const isIdle = page => page.waitForFunction(() => /music-idle/.test(document.getElementById('music-panel').className), null, { timeout: 11000 });
-
-/* Bulb centres in the 1672 x 941 painting; keep in step with createLights() in app.js. */
-const bulbs = [[50, 60], [91, 78], [135, 89], [168, 36], [251, 82], [318, 56], [366, 25], [27, 128],
-  [1281, 24], [1413, 74], [1522, 72], [1552, 64], [1610, 136], [1654, 160],
-  [137, 565], [108, 592], [23, 638], [93, 687], [142, 708], [182, 697]];
-
 async function picture(page, name) {
   if (!process.env.CHRISTMAS_SCREENSHOT_DIR) { return; }
   fs.mkdirSync(process.env.CHRISTMAS_SCREENSHOT_DIR, { recursive: true });
@@ -175,16 +164,14 @@ async function picture(page, name) {
     assert.equal((await state(page)).fullscreen, 'true');
     await playing(page);
     await page.waitForFunction(() => /music-idle/.test(document.getElementById('music-panel').className), null, { timeout: 11000 });
-    await page.waitForTimeout(fadeOut);
-    assert.equal(await opacity(page, '.music-controls'), '0');
-    assert.equal(await opacity(page, '.music-credit'), '0');
+    await page.waitForTimeout(650);
+    assert.equal(await page.locator('.music-controls').evaluate(el => getComputedStyle(el).opacity), '0');
+    assert.equal(await page.locator('.music-credit').evaluate(el => getComputedStyle(el).opacity), '1');
     await picture(page, 'tv-fullscreen-idle');
     await page.keyboard.press('Enter');
     assert.equal((await state(page)).fullscreen, 'true');
     assert.equal((await state(page)).focus, 'fullscreen-toggle');
     assert.equal((await state(page)).idle, false);
-    await page.waitForTimeout(fadeIn);
-    assert.equal(await opacity(page, '.music-credit'), '1');
     await page.keyboard.press('Enter');
     await page.waitForFunction(() => !document.fullscreenElement);
     await playing(page);
@@ -201,10 +188,6 @@ async function picture(page, name) {
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
       const bounds = await page.locator('#music-panel').boundingBox();
       assert.ok(bounds.y > 0 && bounds.y + bounds.height < viewport.height);
-      for (const selector of ['#music-previous', '#music-next', '#fullscreen-toggle', '.music-credit']) {
-        const box = await page.locator(selector).boundingBox();
-        assert.ok(box.x >= 0 && box.x + box.width <= viewport.width, selector + ' fits ' + viewport.width);
-      }
       await picture(page, 'tv-' + viewport.width);
     }
     await page.close();
@@ -305,58 +288,10 @@ async function picture(page, name) {
     await noFullscreen.locator('#music-toggle').click();
     await playing(noFullscreen);
     await noFullscreen.waitForFunction(() => /music-idle/.test(document.getElementById('music-panel').className), null, { timeout: 11000 });
-    await noFullscreen.waitForTimeout(fadeOut);
-    assert.equal(await opacity(noFullscreen, '#display-status'), '0');
+    await noFullscreen.waitForTimeout(650);
+    assert.equal(await noFullscreen.locator('#display-status').evaluate(el => getComputedStyle(el).opacity), '0');
     await noFullscreen.close();
     pass('unsupported fullscreen explains the limit without blocking music or idle display');
-
-    const idle = await newPage();
-    await idle.goto(base);
-    assert.equal(await idle.locator('#music-toggle').textContent(), '再生');
-    await isIdle(idle);
-    await idle.waitForTimeout(fadeOut);
-    assert.equal((await state(idle)).paused, true);
-    for (const selector of ['.music-controls', '.music-credit']) {
-      assert.equal(await opacity(idle, selector), '0');
-    }
-    assert.equal(await opacity(idle, '.greeting-inner'), '1');
-    await idle.mouse.move(400, 300);
-    assert.equal((await state(idle)).idle, false);
-    await idle.waitForTimeout(fadeIn);
-    assert.equal(await opacity(idle, '.music-credit'), '1');
-    await idle.locator('#music-toggle').click();
-    await playing(idle);
-    assert.equal(await idle.locator('#music-toggle').textContent(), '一時停止');
-    await isIdle(idle);
-    assert.equal((await state(idle)).paused, false);
-    await idle.dispatchEvent('body', 'touchstart');
-    assert.equal((await state(idle)).idle, false);
-    await idle.close();
-    pass('controls and credits fade after 8 s while paused or playing; pointer input brings them back');
-
-    const lights = await newPage();
-    await lights.goto(base);
-    for (const viewport of [{ width: 1920, height: 1080 }, { width: 1366, height: 768 }, { width: 390, height: 844 }]) {
-      await lights.setViewportSize(viewport);
-      const centres = await lights.locator('.string-light').evaluateAll(list => list.map(el => {
-        const r = el.getBoundingClientRect();
-        return [r.left + r.width / 2, r.top + r.height / 2, r.width, r.height];
-      }));
-      assert.equal(centres.length, bulbs.length);
-      /* The background uses a centred cover crop, or the full width on portrait phones. */
-      const scale = viewport.width / viewport.height <= 3 / 4 ? viewport.width / 1672 :
-        Math.max(viewport.width / 1672, viewport.height / 941);
-      const left = (viewport.width - 1672 * scale) / 2;
-      const top = (viewport.height - 941 * scale) / 2;
-      centres.forEach(([x, y, w, h], i) => {
-        assert.ok(Math.abs(x - (left + bulbs[i][0] * scale)) < 1.5, 'light ' + i + ' x at ' + viewport.width);
-        assert.ok(Math.abs(y - (top + bulbs[i][1] * scale)) < 1.5, 'light ' + i + ' y at ' + viewport.width);
-        assert.ok(Math.abs(w - h) < 1);
-      });
-    }
-    assert.ok(await lights.locator('.string-light').first().evaluate(el => getComputedStyle(el).animationName === 'bulb-twinkle'));
-    await lights.close();
-    pass('twinkling lights stay on the painted bulbs at TV, laptop and phone sizes');
 
     assert.deepEqual(errors, []);
     assert.ok(audioRequests.length > 0);

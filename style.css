@@ -43,7 +43,7 @@ body { color: #284c3a; font-family: Georgia, "Times New Roman", serif; }
   -webkit-animation-delay: -4.2s; animation-delay: -4.2s;
 }
 /* Match the 1672 x 941 background's centered cover crop at every viewport size. */
-.lantern-light, .string-lights {
+.lantern-light {
   position: absolute; z-index: 0;
   top: 50%; left: 50%;
   width: 100vw; height: 56.279904vw;
@@ -52,30 +52,7 @@ body { color: #284c3a; font-family: Georgia, "Times New Roman", serif; }
   pointer-events: none;
 }
 @media screen and (max-aspect-ratio: 1672/941) {
-  .lantern-light, .string-lights { width: 177.683316vh; height: 100vh; }
-}
-/* Small glows over the painted bulbs; only opacity changes. Positions are set in app.js.
-   The height is the width converted to the painting's 1672:941 ratio, so each glow is round;
-   both margins are percentages of the width and centre the glow on the bulb. */
-.string-light {
-  position: absolute;
-  width: 2.2%; height: 3.909%;
-  margin: -1.1% 0 0 -1.1%;
-  border-radius: 50%;
-  background: rgba(255,232,160,0.3);
-  background: radial-gradient(circle, rgba(255,251,228,0.95) 0%, rgba(255,231,150,0.55) 26%, rgba(255,214,110,0.16) 50%, rgba(255,214,110,0) 70%);
-  opacity: 0.45;
-  pointer-events: none;
-  -webkit-animation: bulb-twinkle 5s ease-in-out infinite;
-  animation: bulb-twinkle 5s ease-in-out infinite;
-}
-@-webkit-keyframes bulb-twinkle {
-  0%, 100% { opacity: 0.18; }
-  50% { opacity: 0.85; }
-}
-@keyframes bulb-twinkle {
-  0%, 100% { opacity: 0.18; }
-  50% { opacity: 0.85; }
+  .lantern-light { width: 177.683316vh; height: 100vh; }
 }
 .lantern-halo, .lantern-reflection, .lantern-flame {
   position: absolute;
@@ -191,140 +168,67 @@ h1 {
 }
 .music-panel {
   position: absolute; z-index: 3;
-  right: 18%; bottom: 5%; left: 18%;
-  text-align: center; font-family: "Yu Gothic", YuGothic, Meiryo, sans-serif;
+  right: 22%; bottom: 6%; left: 22%;
+  text-align: center; font-family: "Yu Gothic", Meiryo, sans-serif;
 }
-/* Coming back is quick; fading out after the idle time is slow. */
-.music-controls, .music-credit, #music-status, #display-status {
-  -webkit-transition: opacity 0.45s ease;
-  transition: opacity 0.45s ease;
+.music-controls, #music-status, #display-status {
+  -webkit-transition: opacity 0.6s ease;
+  transition: opacity 0.6s ease;
 }
-.music-idle .music-controls, .music-idle .music-credit,
-.music-idle #music-status, .music-idle #display-status {
-  opacity: 0; pointer-events: none;
-  -webkit-transition-duration: 2s; transition-duration: 2s;
-}
-/* No browser-drawn focus or tap colour (the TV browser paints a blue frame otherwise).
-   Each selector list stays in its own rule: an old browser that does not know one
-   selector drops only that rule. The gold ring further down is the only focus mark. */
-button, a, input, select, textarea, [tabindex] {
-  outline: 0 none transparent;
-  -webkit-tap-highlight-color: rgba(0,0,0,0);
-  -webkit-tap-highlight-color: transparent;
-}
-button:focus, a:focus, input:focus, select:focus, textarea:focus, [tabindex]:focus,
-button:active, a:active { outline: 0 none transparent; }
-button {
-  -webkit-appearance: none; -moz-appearance: none; appearance: none;
-  -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; user-select: none;
-}
-button::-moz-focus-inner { border: 0; padding: 0; }
-button:-moz-focusring, a:-moz-focusring { outline: 0 none transparent; }
-:focus-visible { outline: 0 none transparent; }
-#music-toggle, .music-skip, .setting-button {
-  margin: 0; border: 0;
-  font: inherit; cursor: pointer;
+.music-buttons, .display-buttons { white-space: nowrap; }
+#music-toggle, .music-skip {
+  min-width: 210px; min-width: 16vw;
+  padding: 0.65em 1.6em;
+  border: 2px solid #8d433b; border-radius: 30px;
+  background: #a44b42; color: #fff8e8;
+  font: inherit; font-size: 22px; font-size: 1.55vw;
+  font-family: "Delius", "Trebuchet MS", sans-serif;
+  line-height: 1.4; cursor: pointer;
   vertical-align: middle;
 }
-.music-buttons { display: inline-block; white-space: nowrap; vertical-align: middle; }
-#music-toggle {
-  min-width: 7.2em;
-  padding: 0.55em 1.5em;
-  border-radius: 999px;
-  font-size: 22px; font-size: 1.5vw; font-weight: bold;
-  line-height: 1.4; letter-spacing: 0.12em;
-}
 .music-skip {
-  width: 1.9em; height: 1.9em;
-  padding: 0 0 0.12em;
-  border-radius: 50%;
+  min-width: 48px; min-width: 3.6vw;
+  margin: 0 0.35em; padding: 0.38em 0.55em;
   font-family: Georgia, "Times New Roman", serif;
-  font-size: 28px; font-size: 1.95vw; line-height: 1;
+  font-size: 28px; font-size: 2.1vw;
+  background: #f5eddb; color: #8d433b; border-color: #b59674;
 }
-.music-skip:first-child { margin-right: 0.18em; }
-.music-skip:last-child { margin-left: 0.18em; }
-/* Remote focus: a soft gold ring, drawn with box-shadow so the layout never moves. */
+#music-toggle:focus, .music-skip:focus, .setting-button:focus { outline: none; }
 .keyboard-controls #music-toggle:focus,
 .keyboard-controls .music-skip:focus,
-.keyboard-controls .setting-button:focus {
-  box-shadow: 0 0 0 3px #fffaf0, 0 0 0 6px #d6ad52, 0 0 16px 7px rgba(232,186,82,0.55);
-}
-.music-credit a:focus { outline: 2px solid #c19a4c; outline-offset: 3px; }
-
-/* Button colours. The class on .music-controls in index.html picks one:
-   buttons-cream (A, the default) or buttons-glass (B). No red, and the text keeps
-   the greeting's deep green. */
-
-/* A: cream and gold. Each button is its own cream piece with a thin gold edge. */
-.buttons-cream .music-buttons { padding: 0; }
-.buttons-cream #music-toggle, .buttons-cream .music-skip, .buttons-cream .setting-button {
-  border: 1px solid #c9a45c;
-  background: #fbf5e6; color: #2f5641;
-  box-shadow: 0 2px 8px rgba(110,76,42,0.14);
-}
-.buttons-cream .music-skip:first-child { margin-right: 0.3em; }
-.buttons-cream .music-skip:last-child { margin-left: 0.3em; }
-.buttons-cream #music-toggle[aria-pressed="true"] { border-color: #b08a43; }
-.keyboard-controls .buttons-cream #music-toggle:focus,
-.keyboard-controls .buttons-cream .music-skip:focus,
-.keyboard-controls .buttons-cream .setting-button:focus {
-  background: #f6e8c4; border-color: #d6ad52;
-}
-
-/* B: frosted glass. A half-clear white bar lets the painting show through;
-   the buttons have no fill until selected. backdrop-filter is not used. */
-.buttons-glass .music-buttons {
-  padding: 6px; padding: 0.32vw;
-  border: 1px solid #ffffff; border: 1px solid rgba(255,255,255,0.75);
-  border-radius: 999px;
-  background: #fbf7ee; background: rgba(255,252,244,0.58);
-  box-shadow: 0 3px 12px rgba(110,76,42,0.12);
-}
-.buttons-glass #music-toggle, .buttons-glass .music-skip {
-  background: transparent; color: #2f5641;
-}
-/* The play / pause label takes the deep red of the greeting's ampersand. */
-.buttons-glass #music-toggle { color: #ac5148; }
-.buttons-glass .setting-button {
-  border: 1px solid #ffffff; border: 1px solid rgba(255,255,255,0.75);
-  background: #fbf7ee; background: rgba(255,252,244,0.58); color: #2f5641;
-}
-.keyboard-controls .buttons-glass #music-toggle:focus,
-.keyboard-controls .buttons-glass .music-skip:focus,
-.keyboard-controls .buttons-glass .setting-button:focus {
-  background: #f3e0ad;
+.keyboard-controls .setting-button:focus, .music-credit a:focus {
+  outline: 3px solid #365b43; outline-offset: 5px;
 }
 #music-toggle:disabled, .music-skip:disabled, .setting-button:disabled { opacity: 0.6; cursor: default; }
-#music-track {
-  margin: 0.5em 0 0;
-  color: #4e2a22; font-size: 24px; font-size: 1.6vw; font-weight: bold;
-  line-height: 1.45; letter-spacing: 0.04em;
+#music-toggle[aria-pressed="true"] {
+  background: #f5eddb; color: #6b4436; border-color: #b59674;
 }
-.track-number {
-  margin-right: 0.45em;
-  color: #8d3a33; font-family: "Delius", "Trebuchet MS", sans-serif; font-weight: normal;
-  letter-spacing: 0.06em;
+#music-track, #music-help, #music-status, #display-status {
+  margin: 0.7em 0 0; font-size: 17px; font-size: 1.1vw;
+  line-height: 1.5; color: #665d48;
 }
-#music-help, #music-status, #display-status {
-  margin: 0.6em 0 0; font-size: 16px; font-size: 1.05vw;
-  line-height: 1.5; color: #5e5340;
-}
+#music-track { color: #6b4436; }
 #music-help { visibility: hidden; }
 .music-controls:hover #music-help,
 .keyboard-controls #music-help { visibility: visible; }
-.music-idle .music-controls #music-help { visibility: hidden; }
 #music-status:empty, #display-status:empty { display: none; }
-.display-buttons { margin-top: 0.6em; white-space: nowrap; }
+.display-buttons { margin-top: 0.65em; }
 .setting-button {
-  min-width: 110px; min-width: 7.6vw;
-  padding: 0.42em 1.1em;
-  border: 1px solid #c9a45c; border-radius: 999px;
-  background: #fbf5e6; color: #3d5a45;
-  font-size: 16px; font-size: 1.05vw; line-height: 1.5;
+  min-width: 110px; min-width: 8.4vw;
+  margin: 0 0.25em; padding: 0.45em 0.8em;
+  border: 1px solid #b59674; border-radius: 22px;
+  background: #f5eddb; color: #6b4436;
+  font: inherit; font-size: 16px; font-size: 1.08vw; line-height: 1.5;
+  vertical-align: middle; cursor: pointer;
 }
 #fullscreen-toggle[aria-pressed="true"] { background: #e4ecdc; border-color: #71866a; }
+/* Preserve layout and credits while fading all inactive playback controls. */
+.music-idle .music-controls, .music-idle #music-status, .music-idle #display-status {
+  opacity: 0; pointer-events: none;
+}
+.music-idle #music-help { visibility: hidden; }
 .music-credit { margin: 0.8em 0 0; font-size: 12px; font-size: 0.85vw; line-height: 1.5; }
-.music-credit, .music-credit a { color: #6b604a; }
+.music-credit, .music-credit a { color: #71664f; }
 .music-credit a { text-decoration: underline; }
 .music-license { white-space: nowrap; }
 .audio-adaptation { display: inline-block; font-size: 0.85em; }
@@ -350,8 +254,8 @@ button:-moz-focusring, a:-moz-focusring { outline: 0 none transparent; }
 @media (prefers-reduced-motion: reduce) {
   .snow { display: none; }
   .ambient-glow, .lantern-halo, .lantern-reflection, .lantern-flame,
-  .greeting-inner, .heart, .string-light { -webkit-animation: none; animation: none; }
-  .music-controls, .music-credit, #music-status, #display-status { -webkit-transition: none; transition: none; }
+  .greeting-inner, .heart { -webkit-animation: none; animation: none; }
+  .music-controls, #music-status, #display-status { -webkit-transition: none; transition: none; }
 }
 @media screen and (max-aspect-ratio: 4/3) {
   .scene { background-size: auto 100%; }
@@ -359,18 +263,16 @@ button:-moz-focusring, a:-moz-focusring { outline: 0 none transparent; }
   .greeting p { font-size: 4vw; letter-spacing: 0.04em; }
   .heart { font-size: 5vw; }
   .flourish { font-size: 3vw; }
-  .music-panel { right: 4%; left: 4%; bottom: 5%; }
-  .music-buttons { padding: 4px; }
-  #music-toggle { font-size: 18px; padding: 0.5em 1.2em; }
-  .music-skip { font-size: 26px; }
+  .music-panel { right: 6%; left: 6%; bottom: 6%; }
+  #music-toggle { font-size: 18px; min-width: 180px; }
+  .music-skip { font-size: 25px; min-width: 42px; }
   .setting-button { font-size: 14px; min-width: 110px; }
-  #music-track { font-size: 17px; }
-  #music-help, #music-status, #display-status { font-size: 13px; }
-  .music-credit { padding: 0 4px; font-size: 11px; }
+  #music-track, #music-help, #music-status, #display-status { font-size: 14px; }
+  .music-credit { font-size: 11px; }
 }
 /* Portrait phones: show the whole painting (tree, rabbits, lantern) across the width
    instead of a cover crop of its empty centre. TV and landscape layouts are unchanged. */
 @media screen and (max-aspect-ratio: 3/4) {
   .scene { background-size: 100% auto; background-position: center center; }
-  .lantern-light, .string-lights { width: 100vw; height: 56.279904vw; }
+  .lantern-light { width: 100vw; height: 56.279904vw; }
 }
