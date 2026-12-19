@@ -283,6 +283,8 @@ button:-moz-focusring, a:-moz-focusring { outline: 0 none transparent; }
 .buttons-glass #music-toggle, .buttons-glass .music-skip {
   background: transparent; color: #2f5641;
 }
+/* The play / pause label takes the deep red of the greeting's ampersand. */
+.buttons-glass #music-toggle { color: #ac5148; }
 .buttons-glass .setting-button {
   border: 1px solid #ffffff; border: 1px solid rgba(255,255,255,0.75);
   background: #fbf7ee; background: rgba(255,252,244,0.58); color: #2f5641;
