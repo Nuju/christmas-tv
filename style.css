@@ -270,3 +270,9 @@ h1 {
   #music-track, #music-help, #music-status, #display-status { font-size: 14px; }
   .music-credit { font-size: 11px; }
 }
+/* Portrait phones: show the whole painting (tree, rabbits, lantern) across the width
+   instead of a cover crop of its empty centre. TV and landscape layouts are unchanged. */
+@media screen and (max-aspect-ratio: 3/4) {
+  .scene { background-size: 100% auto; background-position: center center; }
+  .lantern-light { width: 100vw; height: 56.279904vw; }
+}

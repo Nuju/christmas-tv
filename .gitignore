@@ -1,2 +1,3 @@
 node_modules/
-package-lock.json
+# Original audio for scripts/prepare-tv-audio.py; download from CREDITS.md.
+originals/

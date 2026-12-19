@@ -77,7 +77,7 @@
   function failureMessage(entering) {
     return entering ?
       "全画面に切り替えられませんでした。もう一度、全画面ボタンを押してください。" :
-      "全画面を終了できませんでした。ブラウザ側の全画面解除をお試しください。";
+      "全画面を終了できませんでした。ブラウザー側の全画面解除をお試しください。";
   }
 
   function fullscreenChanged() {
@@ -101,11 +101,11 @@
     if (entering) {
       request = requestMethod();
       if (!request) {
-        render("このブラウザはページからの全画面表示に対応していません。ブラウザに全画面の項目がある場合は、そちらをご利用ください。");
+        render("このブラウザーはページからの全画面表示に対応していません。ブラウザーに全画面の項目がある場合は、そちらをご利用ください。");
         return;
       }
       if (request.enabled === false) {
-        render("このブラウザでは、ページからの全画面表示が許可されていません。");
+        render("このブラウザーでは、ページからの全画面表示が許可されていません。");
         return;
       }
       method = request.method;
