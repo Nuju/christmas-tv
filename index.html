@@ -13,7 +13,7 @@
   <meta property="og:image" content="https://nuju.github.io/christmas-tv/assets/christmas-background.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" href="./assets/favicon.png">
-  <link rel="stylesheet" href="./style.css?v=20261219-item100">
+  <link rel="stylesheet" href="./style.css?v=20261220-design">
 </head>
 <body>
   <div class="scene">
@@ -26,6 +26,7 @@
       <span class="lantern-reflection"></span>
       <span class="lantern-flame"></span>
     </div>
+    <div id="string-lights" class="string-lights" aria-hidden="true"></div>
     <div id="snow" class="snow" aria-hidden="true"></div>
     <main class="greeting">
       <div class="greeting-inner">
@@ -38,11 +39,9 @@
     <div id="music-panel" class="music-panel">
       <div class="music-controls" role="group" aria-label="音楽と画面の操作">
         <div class="music-buttons">
-          <button id="music-previous" class="music-skip" type="button" aria-label="前の曲" aria-controls="background-music" aria-describedby="music-help" disabled>&#8249;</button>
-          <button id="music-toggle" type="button" lang="en" aria-controls="background-music" aria-describedby="music-track music-help" aria-pressed="false" disabled>Play music</button>
-          <button id="music-next" class="music-skip" type="button" aria-label="次の曲" aria-controls="background-music" aria-describedby="music-help" disabled>&#8250;</button>
+          <button id="music-previous" class="music-skip" type="button" aria-label="前の曲" aria-controls="background-music" aria-describedby="music-help" disabled>&#8249;</button><button id="music-toggle" type="button" aria-controls="background-music" aria-describedby="music-track music-help" aria-pressed="false" disabled>再生</button><button id="music-next" class="music-skip" type="button" aria-label="次の曲" aria-controls="background-music" aria-describedby="music-help" disabled>&#8250;</button>
         </div>
-        <p id="music-track" aria-live="polite" aria-atomic="true">1 / 4　やさしいベルと合奏</p>
+        <p id="music-track" aria-live="polite" aria-atomic="true"><span id="music-track-number" class="track-number">1 / 4</span> <span id="music-track-mood" class="track-mood">やさしいベルと合奏</span></p>
         <div class="display-buttons">
           <button id="fullscreen-toggle" class="setting-button" type="button" aria-describedby="music-help display-status" aria-pressed="false" disabled>全画面</button>
         </div>
@@ -59,7 +58,7 @@
     </div>
     <audio id="background-music" preload="none" loop></audio>
   </div>
-  <script src="./app.js?v=20261219-item100"></script>
-  <script src="./fullscreen.js?v=20261219-item100"></script>
+  <script src="./app.js?v=20261220-design"></script>
+  <script src="./fullscreen.js?v=20261220-design"></script>
 </body>
 </html>
