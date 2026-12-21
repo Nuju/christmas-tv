@@ -13,13 +13,13 @@
     for (i = 0; i < flakeCount; i += 1) {
       flake = document.createElement("span");
       flake.className = "snowflake" + (i % 5 === 0 ? " golden" : "");
-      size = 4 + Math.random() * 4;
+      size = 6 + Math.random() * 6;
       duration = 28 + Math.random() * 22;
       delay = (-Math.random() * duration).toFixed(2) + "s";
       flake.style.left = (i * 100 / flakeCount + Math.random() * 2).toFixed(2) + "%";
       flake.style.width = size.toFixed(1) + "px";
       flake.style.height = size.toFixed(1) + "px";
-      flake.style.opacity = (0.28 + Math.random() * 0.35).toFixed(2);
+      flake.style.opacity = (0.45 + Math.random() * 0.35).toFixed(2);
       flake.style.webkitAnimationDuration = duration.toFixed(2) + "s";
       flake.style.animationDuration = duration.toFixed(2) + "s";
       flake.style.webkitAnimationDelay = delay;
