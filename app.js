@@ -148,7 +148,10 @@
       buttons[i].addEventListener("focus", showControls, false);
     }
     return {
-      refresh: showControls,
+      refresh: function (keepHidden) {
+        if (keepHidden && controlsHidden) { return; }
+        showControls();
+      },
       focus: focusPlayback,
       setTrackHandler: function (handler) { trackHandler = handler; }
     };
@@ -184,6 +187,9 @@
     var wanted = false;
     var attempt = 0;
     var sourcePrepared = false;
+    var autoAdvancing = false;
+    var lastPosition = -1;
+    var stalledSeconds = 0;
 
     function supports(type) {
       var result;
@@ -196,7 +202,9 @@
       button.setAttribute("aria-pressed", playing ? "true" : "false");
       button.textContent = playing ? "Pause music" : "Play music";
       status.textContent = message;
-      controls.refresh();
+      if (!playing) { autoAdvancing = false; }
+      /* An automatic track change must not bring hidden controls back on screen. */
+      controls.refresh(autoAdvancing);
     }
 
     function failed(message) {
@@ -273,10 +281,45 @@
       }
     }
 
-    function changeTrack(direction) {
+    function moveTrack(direction) {
       var resume = wanted;
       trackIndex = (trackIndex + direction + tracks.length) % tracks.length;
       switchSource(resume);
+    }
+
+    function changeTrack(direction) {
+      autoAdvancing = false;
+      moveTrack(direction);
+    }
+
+    /* False while the duration is unknown (NaN or Infinity). */
+    function nearEnd(seconds) {
+      return music.duration > 0 && music.duration - music.currentTime <= seconds;
+    }
+
+    /* load() resets the position, so a late event from the old track cannot skip the new one. */
+    function finished() {
+      return music.ended || nearEnd(0.5);
+    }
+
+    function playNext() {
+      autoAdvancing = true;
+      moveTrack(1);
+    }
+
+    /* Some TVs may stop at the end without "ended", "pause" or further "timeupdate" events. */
+    function checkStalledEnd() {
+      var position = music.currentTime;
+      if (!wanted || position !== lastPosition || !(music.ended || nearEnd(3))) {
+        lastPosition = position;
+        stalledSeconds = 0;
+        return;
+      }
+      stalledSeconds += 1;
+      if (stalledSeconds >= 3) {
+        stalledSeconds = 0;
+        playNext();
+      }
     }
 
     if (!supports("audio/mpeg")) {
@@ -309,6 +352,7 @@
       if (!wanted) { music.pause(); return; }
       if (music.paused || music.readyState < 3) { return; }
       setState(true, "");
+      autoAdvancing = false;
     }, false);
     music.addEventListener("waiting", function () {
       if (wanted && !music.paused && music.readyState < 3) {
@@ -318,14 +362,20 @@
     music.addEventListener("pause", function () {
       /* A previous pause/load event must not cancel playback of the next source. */
       if (wanted && music.paused) {
+        /* Browsers send "pause" just before "ended" when a track finishes. */
+        if (finished()) { playNext(); return; }
         wanted = false;
         attempt += 1;
         setState(false, "");
       }
     }, false);
+    music.addEventListener("ended", function () {
+      if (wanted && finished()) { playNext(); }
+    }, false);
     music.addEventListener("error", function () {
       if (music.error) { playbackFailed(null); }
     }, false);
+    window.setInterval(checkStalledEnd, 1000);
   }
 
   var controls = setupControls();

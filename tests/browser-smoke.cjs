@@ -55,7 +55,7 @@ async function selected(page, index, paused) {
   assert.equal(s.src, './assets/tv/' + tracks[index] + '.mp3');
   assert.equal(s.credit, names[index] + ' — Kevin MacLeod');
   assert.ok(s.label.startsWith((index + 1) + ' / ' + tracks.length));
-  assert.equal(s.loop, true);
+  assert.equal(s.loop, false);
   assert.equal(s.volume, 1);
   if (paused !== undefined) { assert.equal(s.paused, paused); }
   return s;
@@ -68,6 +68,19 @@ async function playing(page) {
       document.getElementById('music-status').textContent === '';
   }, null, { timeout: 20000 });
   assert.equal((await state(page)).pressed, 'true');
+}
+
+async function nearEnd(page, seconds = 1.5) {
+  await page.evaluate(left => { const a = document.getElementById('background-music'); a.currentTime = a.duration - left; }, seconds);
+}
+
+async function advancedTo(page, index) {
+  await page.waitForFunction(src => document.getElementById('background-music').getAttribute('src') === src,
+    './assets/tv/' + tracks[index] + '.mp3', { timeout: 10000 });
+  await playing(page);
+  const s = await selected(page, index, false);
+  assert.ok(s.time < 10, 'starts from the beginning');
+  return s;
 }
 
 async function picture(page, name) {
@@ -146,11 +159,38 @@ async function picture(page, name) {
       pass('native MP3 playback: ' + names[i]);
       if (i < last) { await page.locator('#music-next').click(); }
     }
-    await page.evaluate(() => { const a = document.getElementById('background-music'); a.currentTime = a.duration - 0.25; });
-    await page.waitForFunction(() => { const a = document.getElementById('background-music'); return !a.paused && a.currentTime < 1.5; });
-    pass('MP3 loops at its actual end');
+    await page.locator('#music-next').click();
+    await advancedTo(page, 0);
+    for (let i = 0; i < tracks.length; i++) {
+      await nearEnd(page);
+      const s = await advancedTo(page, (i + 1) % tracks.length);
+      pass('plays on at the actual end: ' + (i + 1) + ' -> ' + s.label);
+    }
+    /* Late events from the finished track must not skip the new one. */
+    await page.evaluate(() => {
+      const a = document.getElementById('background-music');
+      ['timeupdate', 'pause', 'ended'].forEach(name => a.dispatchEvent(new Event(name)));
+    });
+    await selected(page, 0, false);
+    /* Seeking itself shows the controls, so leave time for them to hide again before the end. */
+    await nearEnd(page, 12);
+    await page.waitForFunction(() => /music-idle/.test(document.getElementById('music-panel').className), null, { timeout: 11000 });
+    await page.evaluate(() => {
+      window.wokeUp = false;
+      const panel = document.getElementById('music-panel');
+      new MutationObserver(() => { if (!/music-idle/.test(panel.className)) window.wokeUp = true; })
+        .observe(panel, { attributes: true });
+    });
+    await selected(page, 0, false);
+    await advancedTo(page, 1);
+    assert.equal(await page.evaluate(() => window.wokeUp), false);
+    pass('late events do not skip a track; automatic change keeps the controls hidden');
+    await page.mouse.move(400, 400);
     await page.locator('#music-toggle').click();
-    await selected(page, last, true);
+    await nearEnd(page);
+    await page.waitForTimeout(4500);
+    await selected(page, 1, true);
+    pass('a track paused near its end stays paused');
     await page.reload();
     await selected(page, 0, true);
     assert.equal(await page.locator('#audio-format-toggle, #audio-help').count(), 0);
@@ -261,6 +301,37 @@ async function picture(page, name) {
     await selected(legacy, 1, false);
     await legacy.close();
     pass('legacy play() and unavailable storage still allow playback and switching');
+
+    /* A TV that stops at the end without any event, or sends only "ended". */
+    for (const blocked of [['ended', 'pause', 'timeupdate'], ['pause', 'timeupdate']]) {
+      const silent = await newPage();
+      await silent.addInitScript(names => {
+        names.forEach(name => window.addEventListener(name, event => event.stopImmediatePropagation(), true));
+      }, blocked);
+      await silent.goto(base);
+      await silent.locator('#music-previous').click();
+      await silent.locator('#music-toggle').click();
+      await playing(silent);
+      await selected(silent, last, false);
+      await nearEnd(silent);
+      await advancedTo(silent, 0);
+      await silent.close();
+      pass('plays on when the browser does not send: ' + blocked.join(', '));
+    }
+
+    /* A TV that freezes shortly before the end while still claiming to play. */
+    const frozen = await newPage();
+    await frozen.goto(base);
+    await frozen.locator('#music-toggle').click();
+    await playing(frozen);
+    await frozen.evaluate(() => {
+      const a = document.getElementById('background-music');
+      a.playbackRate = 0;
+      a.currentTime = a.duration - 2;
+    });
+    await advancedTo(frozen, 1);
+    await frozen.close();
+    pass('plays on when playback freezes just before the end');
 
     const noAudio = await newPage(() => {
       HTMLMediaElement.prototype.canPlayType = function (type) { return type === 'audio/mpeg' ? '' : 'probably'; };
